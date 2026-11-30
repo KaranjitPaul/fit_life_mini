@@ -3,16 +3,25 @@ import 'package:get/get.dart';
 class AuthController extends GetxController {
   var isLoading = false.obs;
 
-  Future<void> login() async {
-    isLoading.value = true;
+  Future<void> login(String email, String password) async {
+    if (isLoading.value) return;
 
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      isLoading.value = true;
 
-    isLoading.value = false;
+      await Future.delayed(const Duration(seconds: 2));
 
-    Get.snackbar(
-      'Success',
-      'Login successful!',
-    );
+      Get.snackbar('Success', 'Welcome $email');
+    } catch (e) {
+      Get.snackbar('Error', 'Something went wrong');
+    } finally {
+      isLoading.value = false;
+    }
   }
+  void guestLogin() {
+  Get.snackbar(
+    'Guest Mode',
+    'You are browsing as a guest.',
+  );
+}
 }
