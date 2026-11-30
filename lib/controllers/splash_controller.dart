@@ -1,3 +1,4 @@
+import 'package:fit_life_mini/views/auth/login_screen.dart';
 import 'package:get/get.dart';
 
 class SplashController extends GetxController {
@@ -10,6 +11,6 @@ class SplashController extends GetxController {
   void navigateToNext() async {
     await Future.delayed(const Duration(seconds: 3));
 
-    // We'll implement navigation in our next step.
+    Get.off(LoginScreen());
   }
 }
