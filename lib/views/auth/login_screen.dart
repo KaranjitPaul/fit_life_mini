@@ -1,3 +1,4 @@
+import 'package:fit_life_mini/views/auth/register_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -145,6 +146,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextButton(
                   onPressed: controller.guestLogin,
                   child: const Text('Continue as Guest'),
+                ),
+                Row(
+                  children: [
+                    Text("Don't have an account?"),
+                    TextButton(
+                      onPressed: () {
+                        Get.to(() => const RegisterScreen());
+                      },
+                      child: const Text("Register"),
+                    ),
+                  ],
                 ),
               ],
             ),

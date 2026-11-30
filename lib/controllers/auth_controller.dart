@@ -19,9 +19,27 @@ class AuthController extends GetxController {
     }
   }
   void guestLogin() {
-  Get.snackbar(
-    'Guest Mode',
-    'You are browsing as a guest.',
-  );
-}
+    Get.snackbar(
+      'Guest Mode',
+      'You are browsing as a guest.',
+    );
+  }
+  Future<void> register(String name, String email, String password) async {
+    if (isLoading.value) return;
+
+    try {
+      isLoading.value = true;
+
+      await Future.delayed(const Duration(seconds: 2));
+
+      Get.snackbar(
+        'Account Created',
+        'Welcome to FitLife, $name!',
+      );
+    } catch (e) {
+      Get.snackbar('Error', 'Registration failed.');
+    } finally {
+      isLoading.value = false;
+    }
+  }
 }
