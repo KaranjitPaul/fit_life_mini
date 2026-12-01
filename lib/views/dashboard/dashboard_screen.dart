@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -105,7 +106,12 @@ class DashboardScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: _quickAction(context, Icons.add, 'Add Workout'),
+                    child: _quickAction(
+                      context,
+                      Icons.add,
+                      'Add Workout',
+                      () => _showAddWorkoutSheet(context),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -113,6 +119,12 @@ class DashboardScreen extends StatelessWidget {
                       context,
                       Icons.notifications_active_outlined,
                       'Reminder',
+                      () {
+                        Get.snackbar(
+                          'Coming Soon',
+                          'Reminder feature will be available soon.',
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -194,13 +206,18 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _quickAction(BuildContext context, IconData icon, String label) {
+  Widget _quickAction(
+    BuildContext context,
+    IconData icon,
+    String label,
+    VoidCallback onTap,
+  ) {
     final colors = Theme.of(context).colorScheme;
 
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () {},
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),
           child: Column(
@@ -234,6 +251,90 @@ class DashboardScreen extends StatelessWidget {
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       ),
+    );
+  }
+
+  void _showAddWorkoutSheet(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 24,
+            right: 24,
+            top: 16,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Add Workout',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+
+              const SizedBox(height: 8),
+
+              Text(
+                'Record your activity for today.',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
+
+              const SizedBox(height: 24),
+
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Workout Name',
+                  hintText: 'e.g. Morning Run',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              TextField(
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Duration (minutes)',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.timer_outlined),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              TextField(
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Calories Burned',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.local_fire_department_outlined),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Get.back();
+
+                    Get.snackbar('Workout', 'Workout form submitted!');
+                  },
+                  child: const Text('Save Workout'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
