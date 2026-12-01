@@ -1,8 +1,12 @@
+import 'package:fit_life_mini/controllers/workout_controller.dart';
+import 'package:fit_life_mini/models/workout.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  DashboardScreen({super.key});
+
+  final workoutController = Get.put(WorkoutController());
 
   @override
   Widget build(BuildContext context) {
@@ -149,30 +153,49 @@ class DashboardScreen extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              _workoutCard(
-                context,
-                Icons.fitness_center,
-                'Strength Training',
-                '30 min • 250 kcal',
-              ),
+              Obx(() {
+                final workouts = workoutController.workouts;
 
-              const SizedBox(height: 12),
+                if (workouts.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.fitness_center,
+                            size: 48,
+                            color: colors.outline,
+                          ),
+                          const SizedBox(height: 12),
+                          const Text('No workouts added yet'),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Start by adding your first workout.',
+                            style: textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
 
-              _workoutCard(
-                context,
-                Icons.directions_run,
-                'Morning Run',
-                '25 min • 180 kcal',
-              ),
+                return Column(
+                  children: List.generate(workouts.length, (index) {
+                    final workout = workouts[index];
 
-              const SizedBox(height: 12),
-
-              _workoutCard(
-                context,
-                Icons.self_improvement,
-                'Yoga Session',
-                '20 min • 120 kcal',
-              ),
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _workoutCard(
+                        context,
+                        Icons.fitness_center,
+                        workout.name,
+                        '${workout.duration} min • ${workout.calories} kcal',
+                      ),
+                    );
+                  }),
+                );
+              }),
             ],
           ),
         ),
@@ -257,6 +280,12 @@ class DashboardScreen extends StatelessWidget {
   void _showAddWorkoutSheet(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
+    final nameController = TextEditingController();
+    final durationController = TextEditingController();
+    final caloriesController = TextEditingController();
+
+    final formKey = GlobalKey<FormState>();
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -269,69 +298,110 @@ class DashboardScreen extends StatelessWidget {
             top: 16,
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Add Workout',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                'Record your activity for today.',
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: colors.onSurfaceVariant),
-              ),
-
-              const SizedBox(height: 24),
-
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Workout Name',
-                  hintText: 'e.g. Morning Run',
-                  border: OutlineInputBorder(),
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Add Workout',
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-              ),
 
-              const SizedBox(height: 16),
+                const SizedBox(height: 8),
 
-              TextField(
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Duration (minutes)',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.timer_outlined),
+                Text(
+                  'Record your activity for today.',
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.onSurfaceVariant),
                 ),
-              ),
 
-              const SizedBox(height: 16),
+                const SizedBox(height: 24),
 
-              TextField(
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Calories Burned',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.local_fire_department_outlined),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    Get.back();
-
-                    Get.snackbar('Workout', 'Workout form submitted!');
+                TextFormField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Workout Name',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Enter workout name';
+                    }
+                    return null;
                   },
-                  child: const Text('Save Workout'),
                 ),
-              ),
-            ],
+
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: durationController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Duration (minutes)',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Enter duration';
+                    }
+
+                    if (int.tryParse(value) == null || int.parse(value) <= 0) {
+                      return 'Enter a valid duration';
+                    }
+
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: caloriesController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Calories Burned',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Enter calories';
+                    }
+
+                    if (int.tryParse(value) == null || int.parse(value) < 0) {
+                      return 'Enter valid calories';
+                    }
+
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () {
+                      if (formKey.currentState!.validate()) {
+                        workoutController.addWorkout(
+                          Workout(
+                            name: nameController.text.trim(),
+                            duration: int.parse(durationController.text),
+                            calories: int.parse(caloriesController.text),
+                          ),
+                        );
+
+                        Get.back();
+
+                        Get.snackbar('Success', 'Workout added successfully!');
+                      }
+                    },
+                    child: const Text('Save Workout'),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -13,7 +13,7 @@ class AuthController extends GetxController {
       await Future.delayed(const Duration(seconds: 2));
       Get.snackbar('Success', 'Welcome $email');
 
-      Get.offAll(() => const DashboardScreen());
+      Get.offAll(() => DashboardScreen());
     } catch (e) {
       Get.snackbar('Error', 'Something went wrong');
     } finally {
@@ -23,7 +23,7 @@ class AuthController extends GetxController {
 
   void guestLogin() {
     Get.snackbar('Guest Mode', 'You are browsing as a guest.');
-    Get.offAll(() => const DashboardScreen());
+    Get.offAll(() => DashboardScreen());
   }
 
   Future<void> register(String name, String email, String password) async {
@@ -36,7 +36,7 @@ class AuthController extends GetxController {
 
       Get.snackbar('Account Created', 'Welcome to FitLife, $name!');
 
-      Get.offAll(() => const DashboardScreen());
+      Get.offAll(() => DashboardScreen());
     } catch (e) {
       Get.snackbar('Error', 'Registration failed.');
     } finally {
