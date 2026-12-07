@@ -1,12 +1,21 @@
+import 'package:fit_life_mini/controllers/auth_controller.dart';
 import 'package:fit_life_mini/routes/app_pages.dart';
 import 'package:fit_life_mini/routes/app_routes.dart';
 import 'package:fit_life_mini/theme/app_theme.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
-import 'views/splash_screen.dart';
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
+  // INITIALIZE STORAGE
+  await GetStorage.init();
+
+  // REGISTER AUTH CONTROLLER
+  Get.put(AuthController(), permanent: true);
+
   runApp(const FitLifeApp());
 }
 
@@ -20,8 +29,7 @@ class FitLifeApp extends StatelessWidget {
       title: 'FitLife Mini',
       theme: AppTheme.lightMode,
       darkTheme: AppTheme.darkMode,
-      themeMode: .system,
-      home: SplashScreen(),
+      themeMode: ThemeMode.system,
       initialRoute: AppRoutes.splash,
       getPages: AppPages.pages,
     );
