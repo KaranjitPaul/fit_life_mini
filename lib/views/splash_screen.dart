@@ -1,8 +1,10 @@
+import 'package:fit_life_mini/controllers/splash_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SplashScreen extends StatelessWidget {
   SplashScreen({super.key});
+  final SplashController controller = Get.put(SplashController());
 
   @override
   Widget build(BuildContext context) {
