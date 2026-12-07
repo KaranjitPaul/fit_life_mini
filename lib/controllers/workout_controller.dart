@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import '../models/workout.dart';
 
 class WorkoutController extends GetxController {
@@ -10,5 +11,9 @@ class WorkoutController extends GetxController {
 
   void removeWorkout(int index) {
     workouts.removeAt(index);
+  }
+
+  void updateWorkout(int index, Workout workout) {
+    workouts[index] = workout;
   }
 }

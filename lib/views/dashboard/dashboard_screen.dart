@@ -68,29 +68,46 @@ class DashboardScreen extends StatelessWidget {
 
                     const SizedBox(height: 20),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _activityItem(
-                          context,
-                          Icons.local_fire_department,
-                          '320',
-                          'Calories',
-                        ),
-                        _activityItem(
-                          context,
-                          Icons.timer_outlined,
-                          '45',
-                          'Minutes',
-                        ),
-                        _activityItem(
-                          context,
-                          Icons.directions_walk,
-                          '5,240',
-                          'Steps',
-                        ),
-                      ],
-                    ),
+                    Obx(() {
+                      final totalCalories = workoutController.workouts.fold(
+                        0,
+                        (sum, workout) => sum + workout.calories,
+                      );
+
+                      final totalDuration = workoutController.workouts.fold(
+                        0,
+                        (sum, workout) => sum + workout.duration,
+                      );
+
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: _activityItem(
+                              context,
+                              Icons.local_fire_department,
+                              '$totalCalories',
+                              'Calories',
+                            ),
+                          ),
+                          Expanded(
+                            child: _activityItem(
+                              context,
+                              Icons.timer_outlined,
+                              '$totalDuration',
+                              'Minutes',
+                            ),
+                          ),
+                          Expanded(
+                            child: _activityItem(
+                              context,
+                              Icons.directions_walk,
+                              '5,240',
+                              'Steps',
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
                   ],
                 ),
               ),
@@ -191,6 +208,7 @@ class DashboardScreen extends StatelessWidget {
                         Icons.fitness_center,
                         workout.name,
                         '${workout.duration} min • ${workout.calories} kcal',
+                        index,
                       ),
                     );
                   }),
@@ -260,29 +278,94 @@ class DashboardScreen extends StatelessWidget {
     IconData icon,
     String title,
     String subtitle,
+    int index,
   ) {
     final colors = Theme.of(context).colorScheme;
 
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
+
         leading: CircleAvatar(
           backgroundColor: colors.secondaryContainer,
           child: Icon(icon, color: colors.onSecondaryContainer),
         ),
+
         title: Text(title),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+
+        trailing: PopupMenuButton<String>(
+          onSelected: (value) {
+            if (value == 'edit') {
+              _showAddWorkoutSheet(context, index: index);
+            } else if (value == 'delete') {
+              _confirmDelete(context, index);
+            }
+          },
+          itemBuilder: (context) => [
+            const PopupMenuItem(
+              value: 'edit',
+              child: Row(
+                children: [
+                  Icon(Icons.edit_outlined),
+                  SizedBox(width: 8),
+                  Text('Edit'),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'delete',
+              child: Row(
+                children: [
+                  Icon(Icons.delete_outline),
+                  SizedBox(width: 8),
+                  Text('Delete'),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  void _showAddWorkoutSheet(BuildContext context) {
+  void _confirmDelete(BuildContext context, int index) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Delete Workout?'),
+        content: const Text('Are you sure you want to delete this workout?'),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              workoutController.removeWorkout(index);
+              Get.back();
+
+              Get.snackbar('Deleted', 'Workout removed successfully.');
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAddWorkoutSheet(BuildContext context, {int? index}) {
     final colors = Theme.of(context).colorScheme;
 
-    final nameController = TextEditingController();
-    final durationController = TextEditingController();
-    final caloriesController = TextEditingController();
+    final isEditing = index != null;
+
+    final workout = isEditing ? workoutController.workouts[index] : null;
+
+    final nameController = TextEditingController(text: workout?.name ?? '');
+
+    final durationController = TextEditingController(
+      text: workout?.duration.toString() ?? '',
+    );
+
+    final caloriesController = TextEditingController(
+      text: workout?.calories.toString() ?? '',
+    );
 
     final formKey = GlobalKey<FormState>();
 
@@ -305,14 +388,16 @@ class DashboardScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Add Workout',
+                  isEditing ? 'Edit Workout' : 'Add Workout',
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
 
                 const SizedBox(height: 8),
 
                 Text(
-                  'Record your activity for today.',
+                  isEditing
+                      ? 'Update your workout details.'
+                      : 'Record your activity for today.',
                   style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(color: colors.onSurfaceVariant),
                 ),
@@ -347,7 +432,9 @@ class DashboardScreen extends StatelessWidget {
                       return 'Enter duration';
                     }
 
-                    if (int.tryParse(value) == null || int.parse(value) <= 0) {
+                    final duration = int.tryParse(value);
+
+                    if (duration == null || duration <= 0) {
                       return 'Enter a valid duration';
                     }
 
@@ -369,7 +456,9 @@ class DashboardScreen extends StatelessWidget {
                       return 'Enter calories';
                     }
 
-                    if (int.tryParse(value) == null || int.parse(value) < 0) {
+                    final calories = int.tryParse(value);
+
+                    if (calories == null || calories < 0) {
                       return 'Enter valid calories';
                     }
 
@@ -384,20 +473,30 @@ class DashboardScreen extends StatelessWidget {
                   child: FilledButton(
                     onPressed: () {
                       if (formKey.currentState!.validate()) {
-                        workoutController.addWorkout(
-                          Workout(
-                            name: nameController.text.trim(),
-                            duration: int.parse(durationController.text),
-                            calories: int.parse(caloriesController.text),
-                          ),
+                        final updatedWorkout = Workout(
+                          name: nameController.text.trim(),
+                          duration: int.parse(durationController.text),
+                          calories: int.parse(caloriesController.text),
                         );
+
+                        if (isEditing) {
+                          workoutController.updateWorkout(
+                            index,
+                            updatedWorkout,
+                          );
+                        } else {
+                          workoutController.addWorkout(updatedWorkout);
+                        }
 
                         Get.back();
 
-                        Get.snackbar('Success', 'Workout added successfully!');
+                        Get.snackbar(
+                          'Success',
+                          isEditing ? 'Workout updated!' : 'Workout added!',
+                        );
                       }
                     },
-                    child: const Text('Save Workout'),
+                    child: Text(isEditing ? 'Update Workout' : 'Save Workout'),
                   ),
                 ),
               ],
