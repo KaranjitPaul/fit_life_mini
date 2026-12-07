@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/splash_controller.dart';
 
 class SplashScreen extends StatelessWidget {
   SplashScreen({super.key});
-
-  final SplashController controller = Get.put(SplashController());
 
   @override
   Widget build(BuildContext context) {
@@ -54,15 +51,15 @@ class SplashScreen extends StatelessWidget {
               'Your fitness journey starts here.',
               style: TextStyle(
                 fontSize: 16,
-                color: colors.onPrimary.withValues(alpha: 0.8),
+                color: colors.onPrimary.withValues(alpha: 0.9),
               ),
             ),
 
             const SizedBox(height: 48),
 
             SizedBox(
-              width: 28,
-              height: 28,
+              width: 32,
+              height: 32,
               child: CircularProgressIndicator(
                 strokeWidth: 3,
                 color: colors.onPrimary,
