@@ -1,28 +1,50 @@
 import 'package:fit_life_mini/controllers/auth_controller.dart';
+import 'package:fit_life_mini/controllers/navigation_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
-  final authController = Get.find<AuthController>();
+  final NavigationController controller = Get.put(NavigationController());
+
+  final List<Widget> screens = [
+    Center(child: Text("Dashboard")),
+    Center(child: Text("Workout")),
+    Center(child: Text("Reminder")),
+    Center(child: Text("Settings")),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final user = authController.currentUser.value;
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            Text("Home Screen"),
-            Obx(() {
-              return Text("Hello, ${user?['name'] ?? "user"}");
-            }),
-            ElevatedButton(
-              onPressed: () {
-                authController.logout();
-              },
-              child: const Text('Logout, '),
+    return Obx(
+      () => Scaffold(
+        body: IndexedStack(
+          index: controller.selectedIndex.value,
+          children: screens,
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: controller.selectedIndex.value,
+          onDestinationSelected: controller.changeTab,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard_rounded),
+              label: "Dashboard",
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.fitness_center_outlined),
+              selectedIcon: Icon(Icons.fitness_center_rounded),
+              label: "Workouts",
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.notifications_outlined),
+              selectedIcon: Icon(Icons.notifications_rounded),
+              label: "Reminders",
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings_rounded),
+              label: "Dashboard",
             ),
           ],
         ),
