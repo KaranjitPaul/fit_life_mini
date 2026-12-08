@@ -2,6 +2,7 @@ import 'package:fit_life_mini/models/onboarding_model.dart';
 import 'package:fit_life_mini/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
 class OnboardingController extends GetxController {
   //controls PageView
@@ -9,6 +10,9 @@ class OnboardingController extends GetxController {
 
   //Track current page
   final currentPage = 0.obs;
+
+  //onboarding done storage
+  final box = GetStorage();
 
   //Onboarding data
   final List<OnboardingModel> onboardingPages = [
@@ -38,16 +42,17 @@ class OnboardingController extends GetxController {
   }
 
   //Navigation to Login Screen(onTap -> skip/get started button)
-  void _navigateToLogin() {
+  Future<void> skip() async {
+    await _completeOnboarding();
+  }
+
+  Future<void> getStarted() async {
+    await _completeOnboarding();
+  }
+
+  Future<void> _completeOnboarding() async {
+    await box.write('onboarding_completed', true);
     Get.offAllNamed(AppRoutes.login);
-  }
-
-  void skip() {
-    _navigateToLogin();
-  }
-
-  void getStarted() {
-    _navigateToLogin();
   }
 
   //Moves to next page if available

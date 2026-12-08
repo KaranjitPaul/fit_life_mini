@@ -1,12 +1,10 @@
 import 'package:fit_life_mini/routes/app_routes.dart';
 import 'package:fit_life_mini/services/auth_service.dart';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class AuthController extends GetxController {
-
   // SERVICES
   final AuthService _authService = AuthService();
   final box = GetStorage();
@@ -27,6 +25,35 @@ class AuthController extends GetxController {
   final isLoading = false.obs;
   final currentUser = Rxn<Map<String, dynamic>>();
 
+  // CLEAR LOGIN FIELDS
+  void clearLoginFields() {
+    emailController.clear();
+    passwordController.clear();
+
+    loginFormKey.currentState?.reset();
+
+    isPasswordVisible.value = true;
+  }
+
+  // CLEAR SIGNUP FIELDS
+  void clearSignupFields() {
+    nameController.clear();
+    emailController.clear();
+    passwordController.clear();
+    confirmPasswordController.clear();
+
+    signupFormKey.currentState?.reset();
+
+    isPasswordVisible.value = true;
+    isConfirmPasswordVisible.value = true;
+  }
+
+  // CLEAR ALL AUTH FIELDS
+  void clearAllFields() {
+    clearLoginFields();
+    clearSignupFields();
+  }
+
   // TOGGLE PASSWORD
   void togglePasswordVisibility() {
     isPasswordVisible.toggle();
@@ -38,7 +65,8 @@ class AuthController extends GetxController {
 
   // LOGIN
   Future<void> login() async {
-    if (isLoading.value || !loginFormKey.currentState!.validate()) {
+    if (isLoading.value ||
+        loginFormKey.currentState?.validate() != true) {
       return;
     }
 
@@ -52,19 +80,22 @@ class AuthController extends GetxController {
 
       if (user == null) {
         Get.snackbar('Login Failed', 'Invalid email or password');
-
         return;
       }
-
-      // SAVE SESSION
 
       await box.write('user_id', user['id']);
 
       currentUser.value = user;
 
+      // Clear credentials after successful login
+      clearAllFields();
+
       Get.offAllNamed(AppRoutes.home);
 
-      Get.snackbar('Logged In Successfully!', 'Welcome back ${user['name']}');
+      Get.snackbar(
+        'Logged In Successfully!',
+        'Welcome back ${user['name']}',
+      );
     } catch (e) {
       Get.snackbar('Error', 'Something went wrong');
     } finally {
@@ -74,20 +105,21 @@ class AuthController extends GetxController {
 
   // SIGNUP
   Future<void> signup() async {
-    if (isLoading.value || !signupFormKey.currentState!.validate()) {
+    if (isLoading.value ||
+        signupFormKey.currentState?.validate() != true) {
       return;
     }
 
     isLoading.value = true;
 
     try {
+      final registeredName = nameController.text.trim();
+
       final userId = await _authService.registerUser(
-        name: nameController.text,
+        name: registeredName,
         email: emailController.text,
         password: passwordController.text,
       );
-
-      // SAVE SESSION
 
       final user = await _authService.getUserById(userId);
 
@@ -95,11 +127,14 @@ class AuthController extends GetxController {
 
       currentUser.value = user;
 
+      // Clear credentials after successful registration
+      clearAllFields();
+
       Get.offAllNamed(AppRoutes.home);
 
       Get.snackbar(
         'Registration Successful!',
-        'Welcome to FitLife Mini ${nameController.text}',
+        'Welcome to FitLife Mini $registeredName',
       );
     } catch (e) {
       Get.snackbar(
@@ -123,7 +158,6 @@ class AuthController extends GetxController {
 
     if (user == null) {
       await box.remove('user_id');
-
       return false;
     }
 
@@ -137,6 +171,9 @@ class AuthController extends GetxController {
     await box.remove('user_id');
 
     currentUser.value = null;
+
+    // Clear previous user's credentials
+    clearAllFields();
 
     Get.offAllNamed(AppRoutes.login);
   }
