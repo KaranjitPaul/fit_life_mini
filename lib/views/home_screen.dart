@@ -1,5 +1,5 @@
-import 'package:fit_life_mini/controllers/auth_controller.dart';
 import 'package:fit_life_mini/controllers/navigation_controller.dart';
+import 'package:fit_life_mini/views/bottom%20nav%20screens/setting_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -11,7 +11,7 @@ class HomeScreen extends StatelessWidget {
     Center(child: Text("Dashboard")),
     Center(child: Text("Workout")),
     Center(child: Text("Reminder")),
-    Center(child: Text("Settings")),
+    SettingScreen(),
   ];
 
   @override
