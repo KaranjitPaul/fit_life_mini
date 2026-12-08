@@ -20,6 +20,7 @@ class AuthController extends GetxController {
   final nameController = TextEditingController();
 
   // REACTIVE STATE
+  final isGuest = false.obs;
   final isPasswordVisible = true.obs;
   final isConfirmPasswordVisible = true.obs;
   final isLoading = false.obs;
@@ -54,7 +55,7 @@ class AuthController extends GetxController {
     clearSignupFields();
   }
 
-  // TOGGLE PASSWORD
+  // TOGGLE PASSWORD VISIBILITY
   void togglePasswordVisibility() {
     isPasswordVisible.toggle();
   }
@@ -65,8 +66,7 @@ class AuthController extends GetxController {
 
   // LOGIN
   Future<void> login() async {
-    if (isLoading.value ||
-        loginFormKey.currentState?.validate() != true) {
+    if (isLoading.value || loginFormKey.currentState?.validate() != true) {
       return;
     }
 
@@ -87,15 +87,15 @@ class AuthController extends GetxController {
 
       currentUser.value = user;
 
+      await box.write('is_guest', false);
+      isGuest.value = false;
+
       // Clear credentials after successful login
       clearAllFields();
 
       Get.offAllNamed(AppRoutes.home);
 
-      Get.snackbar(
-        'Logged In Successfully!',
-        'Welcome back ${user['name']}',
-      );
+      Get.snackbar('Logged In Successfully!', 'Welcome back ${user['name']}');
     } catch (e) {
       Get.snackbar('Error', 'Something went wrong');
     } finally {
@@ -105,8 +105,7 @@ class AuthController extends GetxController {
 
   // SIGNUP
   Future<void> signup() async {
-    if (isLoading.value ||
-        signupFormKey.currentState?.validate() != true) {
+    if (isLoading.value || signupFormKey.currentState?.validate() != true) {
       return;
     }
 
@@ -127,6 +126,9 @@ class AuthController extends GetxController {
 
       currentUser.value = user;
 
+      await box.write('is_guest', false);
+      isGuest.value = false;
+
       // Clear credentials after successful registration
       clearAllFields();
 
@@ -146,8 +148,31 @@ class AuthController extends GetxController {
     }
   }
 
+  // GUEST LOGIN
+  Future<void> guestLogin() async {
+    await box.remove('user_id');
+    await box.write('is_guest', true);
+
+    isGuest.value = true;
+    currentUser.value = null;
+
+    clearAllFields();
+
+    Get.offAllNamed(AppRoutes.home);
+
+    Get.snackbar('Guest Mode', 'You are now using FitLife Mini as a guest.');
+  }
+
   // CHECK SESSION
   Future<bool> checkSession() async {
+    final guestSession = box.read('is_guest') ?? false;
+
+    if (guestSession) {
+      isGuest.value = true;
+      currentUser.value = null;
+      return true;
+    }
+
     final userId = box.read('user_id');
 
     if (userId == null) {
@@ -161,6 +186,7 @@ class AuthController extends GetxController {
       return false;
     }
 
+    isGuest.value = false;
     currentUser.value = user;
 
     return true;
@@ -169,10 +195,11 @@ class AuthController extends GetxController {
   // LOGOUT
   Future<void> logout() async {
     await box.remove('user_id');
+    await box.remove('is_guest');
 
+    isGuest.value = false;
     currentUser.value = null;
 
-    // Clear previous user's credentials
     clearAllFields();
 
     Get.offAllNamed(AppRoutes.login);

@@ -147,9 +147,7 @@ class LoginScreen extends StatelessWidget {
                     SizedBox(
                       height: 56,
                       child: OutlinedButton(
-                        onPressed: () {
-                          Get.snackbar("Feature not added yet", "");
-                        },
+                        onPressed: controller.guestLogin,
                         child: Text("Continue as a guest"),
                       ),
                     ),
