@@ -125,4 +125,15 @@ class DatabaseService {
     final db = await database;
     return await db.insert('workouts', workout);
   }
+
+  // DELETE WORKOUT (scoped to its owner, so one user can never delete another's)
+  Future<int> deleteWorkout(int id, String ownerId) async {
+    final db = await database;
+
+    return await db.delete(
+      'workouts',
+      where: 'id = ? AND owner_id = ?',
+      whereArgs: [id, ownerId],
+    );
+  }
 }

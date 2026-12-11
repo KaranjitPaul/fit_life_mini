@@ -21,5 +21,9 @@ class WorkoutService {
 Future<int> addWorkout(WorkoutModel workout) {
   return _databaseService.insertWorkout(workout.toMap());
 }
+
+Future<int> deleteWorkout(int id, String ownerId) {
+  return _databaseService.deleteWorkout(id, ownerId);
+}
   
 }

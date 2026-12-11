@@ -1,6 +1,7 @@
 import 'package:fit_life_mini/controllers/navigation_controller.dart';
 import 'package:fit_life_mini/views/bottom%20nav%20screens/dashboard_screen.dart';
 import 'package:fit_life_mini/views/bottom%20nav%20screens/setting_screen.dart';
+import 'package:fit_life_mini/views/bottom%20nav%20screens/workout_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -10,7 +11,7 @@ class HomeScreen extends StatelessWidget {
 
   final List<Widget> screens = [
     DashboardScreen(),
-    Center(child: Text("Workout")),
+    WorkoutsScreen(),
     Center(child: Text("Reminder")),
     SettingScreen(),
   ];

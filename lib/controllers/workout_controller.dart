@@ -61,6 +61,18 @@ class WorkoutController extends GetxController {
     await loadWorkouts();
   }
 
+  Future<void> deleteWorkout(int id) async {
+    final ownerId = _authController.currentOwnerId;
+    if (ownerId == null) return;
+
+    try {
+      await _workoutService.deleteWorkout(id, ownerId);
+      await loadWorkouts();
+    } catch (e) {
+      Get.snackbar('Error', 'Could not delete workout.');
+    }
+  }
+
   List<WorkoutModel> get todayWorkouts {
     final today = DateTime.now();
     return workouts.where((w) {
@@ -80,7 +92,11 @@ class WorkoutController extends GetxController {
   // Calories for Monday..Sunday of the current week.
   List<int> get weeklyCalories {
     final now = DateTime.now();
-    final monday = DateTime.utc(now.year, now.month, now.day - (now.weekday - 1));
+    final monday = DateTime.utc(
+      now.year,
+      now.month,
+      now.day - (now.weekday - 1),
+    );
     final totals = List<int>.filled(7, 0);
 
     for (final w in workouts) {
