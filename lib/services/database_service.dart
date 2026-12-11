@@ -136,4 +136,20 @@ class DatabaseService {
       whereArgs: [id, ownerId],
     );
   }
+
+  // UPDATE WORKOUT (scoped to its owner)
+  Future<int> updateWorkout(
+    int id,
+    String ownerId,
+    Map<String, dynamic> values,
+  ) async {
+    final db = await database;
+
+    return await db.update(
+      'workouts',
+      values,
+      where: 'id = ? AND owner_id = ?',
+      whereArgs: [id, ownerId],
+    );
+  }
 }

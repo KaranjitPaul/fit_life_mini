@@ -1,4 +1,5 @@
 import 'package:fit_life_mini/controllers/workout_controller.dart';
+import 'package:fit_life_mini/models/workout_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -28,9 +29,31 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
     'Other',
   ];
 
+  // Not null when we are editing an existing workout.
+  WorkoutModel? _editing;
+
   String _selectedType = workoutTypes.first;
   DateTime _selectedDate = DateTime.now();
   bool _isSaving = false;
+
+  bool get _isEditing => _editing != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final args = Get.arguments;
+
+    if (args is WorkoutModel) {
+      _editing = args;
+
+      _titleController.text = args.title;
+      _durationController.text = args.duration.toString();
+      _caloriesController.text = args.calories.toString();
+      _selectedType = workoutTypes.contains(args.type) ? args.type : 'Other';
+      _selectedDate = args.date;
+    }
+  }
 
   @override
   void dispose() {
@@ -49,11 +72,19 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
   }
 
   Future<void> _pickDate() async {
+    final firstDate = DateTime(2020);
+    final lastDate = DateTime.now();
+
+    // Keep the initial date inside the allowed range.
+    var initial = _selectedDate;
+    if (initial.isBefore(firstDate)) initial = firstDate;
+    if (initial.isAfter(lastDate)) initial = lastDate;
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
 
     if (picked != null) {
@@ -67,28 +98,47 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
     setState(() => _isSaving = true);
 
     try {
-      // Keep the picked day but use the current time, so workouts
-      // added on the same day still sort in the order they were added.
-      final now = DateTime.now();
+      // Keep the picked day. When adding, use the current time; when
+      // editing, keep the workout's original time so its order is stable.
+      final time = _isEditing ? _editing!.date : DateTime.now();
+
       final date = DateTime(
         _selectedDate.year,
         _selectedDate.month,
         _selectedDate.day,
-        now.hour,
-        now.minute,
-        now.second,
+        time.hour,
+        time.minute,
+        time.second,
       );
 
-      await workoutController.addWorkout(
-        title: _titleController.text.trim(),
-        type: _selectedType,
-        duration: int.parse(_durationController.text),
-        calories: int.parse(_caloriesController.text),
-        date: date,
-      );
+      final title = _titleController.text.trim();
+      final duration = int.parse(_durationController.text);
+      final calories = int.parse(_caloriesController.text);
+
+      if (_isEditing) {
+        await workoutController.updateWorkout(
+          id: _editing!.id!,
+          title: title,
+          type: _selectedType,
+          duration: duration,
+          calories: calories,
+          date: date,
+        );
+      } else {
+        await workoutController.addWorkout(
+          title: title,
+          type: _selectedType,
+          duration: duration,
+          calories: calories,
+          date: date,
+        );
+      }
 
       Get.back();
-      Get.snackbar('Saved', 'Workout added successfully');
+      Get.snackbar(
+        'Saved',
+        _isEditing ? 'Workout updated successfully' : 'Workout added successfully',
+      );
     } catch (e) {
       Get.snackbar('Error', 'Could not save workout');
     } finally {
@@ -99,7 +149,9 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Workout')),
+      appBar: AppBar(
+        title: Text(_isEditing ? 'Edit Workout' : 'Add Workout'),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -201,7 +253,7 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
                           width: 22,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save Workout'),
+                      : Text(_isEditing ? 'Update Workout' : 'Save Workout'),
                 ),
               ),
             ],

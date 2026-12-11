@@ -11,8 +11,18 @@ class WorkoutsScreen extends StatelessWidget {
 
   String _formatDate(DateTime d) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     final now = DateTime.now();
@@ -25,7 +35,10 @@ class WorkoutsScreen extends StatelessWidget {
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
-  Future<bool> _confirmDelete(BuildContext context, WorkoutModel workout) async {
+  Future<bool> _confirmDelete(
+    BuildContext context,
+    WorkoutModel workout,
+  ) async {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -124,6 +137,8 @@ class WorkoutsScreen extends StatelessWidget {
                     elevation: 0,
                     margin: const EdgeInsets.only(bottom: 10),
                     child: ListTile(
+                      onTap: () =>
+                          Get.toNamed(AppRoutes.addWorkout, arguments: workout),
                       leading: CircleAvatar(
                         backgroundColor: colors.primary.withValues(alpha: 0.10),
                         child: Icon(

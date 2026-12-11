@@ -1,5 +1,5 @@
 import 'package:fit_life_mini/controllers/workout_controller.dart';
-import 'package:fit_life_mini/views/add_workout_screen.dart';
+import 'package:fit_life_mini/views/bottom%20nav%20screens/add_workout_screen.dart';
 import 'package:fit_life_mini/views/auth/signup_screen.dart';
 import 'package:fit_life_mini/views/home_screen.dart';
 import 'package:fit_life_mini/views/auth/login_screen.dart';

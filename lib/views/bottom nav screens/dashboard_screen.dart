@@ -1,3 +1,4 @@
+import 'package:fit_life_mini/controllers/navigation_controller.dart';
 import 'package:fit_life_mini/controllers/workout_controller.dart';
 import 'package:fit_life_mini/models/workout_model.dart';
 import 'package:fit_life_mini/routes/app_routes.dart';
@@ -329,7 +330,11 @@ Widget buildRecentWorkouts(
             'Recent Workouts',
             style: textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
           ),
-          TextButton(onPressed: () {}, child: const Text('See All')),
+          TextButton(
+            // Switch the bottom nav to the Workouts tab (index 1).
+            onPressed: () => Get.find<NavigationController>().changeTab(1),
+            child: const Text('See All'),
+          ),
         ],
       ),
 

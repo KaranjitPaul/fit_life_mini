@@ -106,4 +106,30 @@ class WorkoutController extends GetxController {
     }
     return totals;
   }
+
+  Future<void> updateWorkout({
+    required int id,
+    required String title,
+    required String type,
+    required int duration,
+    required int calories,
+    required DateTime date,
+  }) async {
+    final ownerId = _authController.currentOwnerId;
+    if (ownerId == null) return;
+
+    await _workoutService.updateWorkout(
+      WorkoutModel(
+        id: id,
+        ownerId: ownerId,
+        title: title,
+        type: type,
+        duration: duration,
+        calories: calories,
+        date: date,
+      ),
+    );
+
+    await loadWorkouts();
+  }
 }
