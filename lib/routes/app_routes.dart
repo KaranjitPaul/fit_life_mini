@@ -4,4 +4,5 @@ class AppRoutes {
   static const login = "/loginScreen";
   static const signup = "/signupScreen";
   static const home = "/homeScreen";
+  static const addWorkout = "/addWorkoutScreen";
 }

@@ -25,22 +25,58 @@ class DatabaseService {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
 
       onCreate: (db, version) async {
+        // USERS TABLE
         await db.execute('''
-          CREATE TABLE users (
+      CREATE TABLE users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password_hash TEXT NOT NULL
+      )
+    ''');
 
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+        // WORKOUTS TABLE
+        await db.execute('''
+      CREATE TABLE workouts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        owner_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        type TEXT NOT NULL,
+        duration INTEGER NOT NULL,
+        calories INTEGER NOT NULL,
+        date TEXT NOT NULL
+      )
+    ''');
 
-            name TEXT NOT NULL,
+        // INDEX FOR FASTER OWNER-BASED QUERIES
+        await db.execute('''
+      CREATE INDEX idx_workouts_owner_date
+      ON workouts(owner_id, date)
+    ''');
+      },
 
-            email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('''
+        CREATE TABLE workouts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          owner_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          type TEXT NOT NULL,
+          duration INTEGER NOT NULL,
+          calories INTEGER NOT NULL,
+          date TEXT NOT NULL
+        )
+      ''');
 
-            password_hash TEXT NOT NULL
-
-          )
-        ''');
+          await db.execute('''
+        CREATE INDEX idx_workouts_owner_date
+        ON workouts(owner_id, date)
+      ''');
+        }
       },
     );
   }
@@ -83,5 +119,10 @@ class DatabaseService {
     }
 
     return null;
+  }
+
+  Future<int> insertWorkout(Map<String, dynamic> workout) async {
+    final db = await database;
+    return await db.insert('workouts', workout);
   }
 }

@@ -1,8 +1,13 @@
+import 'package:fit_life_mini/controllers/workout_controller.dart';
 import 'package:fit_life_mini/models/workout_model.dart';
+import 'package:fit_life_mini/routes/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  DashboardScreen({super.key});
+
+  final WorkoutController workoutController = Get.find<WorkoutController>();
 
   String getGreeting() {
     final hour = DateTime.now().hour;
@@ -57,14 +62,15 @@ class DashboardScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ListView(
+        child: Obx(
+          () => ListView(
             padding: const EdgeInsets.all(16),
             children: [
               Text(
                 '${getGreeting()}!',
-                style: textTheme.headlineSmall!.copyWith(fontWeight: .bold),
+                style: textTheme.headlineSmall!.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
 
               const SizedBox(height: 6),
@@ -83,7 +89,7 @@ class DashboardScreen extends StatelessWidget {
                   buildSummaryCard(
                     context: context,
                     title: 'Calories Burned',
-                    value: '450',
+                    value: '${workoutController.todayCalories}',
                     subtitle: 'kcal today',
                     icon: Icons.local_fire_department_rounded,
                     color: Colors.deepOrange,
@@ -94,7 +100,9 @@ class DashboardScreen extends StatelessWidget {
                   buildSummaryCard(
                     context: context,
                     title: 'Workouts',
-                    value: '03',
+                    value: workoutController.todayWorkoutCount
+                        .toString()
+                        .padLeft(2, '0'),
                     subtitle: 'completed today',
                     icon: Icons.fitness_center_rounded,
                     color: Colors.blue,
@@ -117,7 +125,7 @@ class DashboardScreen extends StatelessWidget {
                     title: 'Add Workout',
                     icon: Icons.add_circle_outline_rounded,
                     color: Colors.blue,
-                    onTap: () {},
+                    onTap: () => Get.toNamed(AppRoutes.addWorkout),
                   ),
 
                   const SizedBox(width: 14),
@@ -133,11 +141,11 @@ class DashboardScreen extends StatelessWidget {
 
               const SizedBox(height: 28),
 
-              buildWeeklyActivity(context),
+              buildWeeklyActivity(context, workoutController.weeklyCalories),
 
               const SizedBox(height: 28),
 
-              buildRecentWorkouts(context),
+              buildRecentWorkouts(context, workoutController.recentWorkouts),
             ],
           ),
         ),
@@ -224,13 +232,10 @@ Widget buildQuickAction({
   );
 }
 
-Widget buildWeeklyActivity(BuildContext context) {
+Widget buildWeeklyActivity(BuildContext context, List<int> calories) {
   final today = DateTime.now().weekday;
 
   final days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-  // Temporary data until SQLite integration.
-  final calories = [250, 400, 180, 500, 350, 600, 300];
 
   final maxCalories = calories.reduce((a, b) => a > b ? a : b);
 
@@ -257,7 +262,10 @@ Widget buildWeeklyActivity(BuildContext context) {
             children: List.generate(7, (index) {
               final isToday = today == index + 1;
 
-              final barHeight = (calories[index] / maxCalories) * 100;
+              // Avoid dividing by zero when there is no data yet.
+              final barHeight = maxCalories == 0
+                  ? 4.0
+                  : (calories[index] / maxCalories) * 100;
 
               return Expanded(
                 child: Column(
@@ -271,7 +279,7 @@ Widget buildWeeklyActivity(BuildContext context) {
                     const SizedBox(height: 8),
 
                     Container(
-                      height: barHeight,
+                      height: barHeight < 4 ? 4 : barHeight,
                       width: 16,
                       decoration: BoxDecoration(
                         color: isToday
@@ -304,7 +312,10 @@ Widget buildWeeklyActivity(BuildContext context) {
   );
 }
 
-Widget buildRecentWorkouts(BuildContext context) {
+Widget buildRecentWorkouts(
+  BuildContext context,
+  List<WorkoutModel> recentWorkouts,
+) {
   final colors = Theme.of(context).colorScheme;
   final textTheme = Theme.of(context).textTheme;
 
@@ -316,7 +327,7 @@ Widget buildRecentWorkouts(BuildContext context) {
         children: [
           Text(
             'Recent Workouts',
-            style: textTheme.titleLarge!.copyWith(fontWeight: .bold),
+            style: textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
           ),
           TextButton(onPressed: () {}, child: const Text('See All')),
         ],
@@ -324,51 +335,37 @@ Widget buildRecentWorkouts(BuildContext context) {
 
       const SizedBox(height: 8),
 
-      ...recentWorkouts.map((workout) {
-        return Card(
-          elevation: 0,
-          margin: const EdgeInsets.only(bottom: 10),
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: colors.primary.withValues(alpha: 0.10),
-              child: Icon(Icons.fitness_center, color: colors.primary),
-            ),
-            title: Text(workout.title, style: textTheme.titleMedium),
-            subtitle: Text('${workout.type} • ${workout.duration} min'),
-            trailing: Text(
-              '${workout.calories} kcal',
-              style: textTheme.labelLarge,
+      if (recentWorkouts.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Center(
+            child: Text(
+              'No workouts yet. Add your first one!',
+              style: textTheme.bodyMedium!.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ),
-        );
-      }),
+        )
+      else
+        ...recentWorkouts.map((workout) {
+          return Card(
+            elevation: 0,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.primary.withValues(alpha: 0.10),
+                child: Icon(Icons.fitness_center, color: colors.primary),
+              ),
+              title: Text(workout.title, style: textTheme.titleMedium),
+              subtitle: Text('${workout.type} • ${workout.duration} min'),
+              trailing: Text(
+                '${workout.calories} kcal',
+                style: textTheme.labelLarge,
+              ),
+            ),
+          );
+        }),
     ],
   );
 }
-
-final List<WorkoutModel> recentWorkouts = [
-  WorkoutModel(
-    id: 1,
-    title: 'Morning Running',
-    type: 'Cardio',
-    duration: 30,
-    calories: 250,
-    date: DateTime.now(),
-  ),
-  WorkoutModel(
-    id: 2,
-    title: 'Full Body Workout',
-    type: 'Strength',
-    duration: 45,
-    calories: 350,
-    date: DateTime.now(),
-  ),
-  WorkoutModel(
-    id: 3,
-    title: 'Yoga Session',
-    type: 'Yoga',
-    duration: 20,
-    calories: 120,
-    date: DateTime.now(),
-  ),
-];

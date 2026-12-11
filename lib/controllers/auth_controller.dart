@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fit_life_mini/routes/app_routes.dart';
 import 'package:fit_life_mini/services/auth_service.dart';
 import 'package:flutter/material.dart';
@@ -150,7 +152,10 @@ class AuthController extends GetxController {
 
   // GUEST LOGIN
   Future<void> guestLogin() async {
+    final guestId = 'guest_${Random.secure().nextInt(999999999)}';
+
     await box.remove('user_id');
+    await box.write('guest_id', guestId);
     await box.write('is_guest', true);
 
     isGuest.value = true;
@@ -168,8 +173,16 @@ class AuthController extends GetxController {
     final guestSession = box.read('is_guest') ?? false;
 
     if (guestSession) {
+      var guestId = box.read('guest_id');
+
+      if (guestId == null) {
+        guestId = 'guest_${Random.secure().nextInt(999999999)}';
+        await box.write('guest_id', guestId);
+      }
+
       isGuest.value = true;
       currentUser.value = null;
+
       return true;
     }
 
@@ -196,6 +209,7 @@ class AuthController extends GetxController {
   Future<void> logout() async {
     await box.remove('user_id');
     await box.remove('is_guest');
+    await box.remove('guest_id');
 
     isGuest.value = false;
     currentUser.value = null;
@@ -203,6 +217,31 @@ class AuthController extends GetxController {
     clearAllFields();
 
     Get.offAllNamed(AppRoutes.login);
+  }
+
+  String generateGuestId() {
+    final random = Random.secure();
+
+    final id = List.generate(
+      16,
+      (_) => random.nextInt(16).toRadixString(16),
+    ).join();
+
+    return 'guest_$id';
+  }
+
+  String? get currentOwnerId {
+    if (isGuest.value) {
+      return box.read('guest_id');
+    }
+
+    final userId = box.read('user_id');
+
+    if (userId != null) {
+      return 'user_$userId';
+    }
+
+    return null;
   }
 
   @override
