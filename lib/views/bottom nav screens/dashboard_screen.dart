@@ -1,10 +1,374 @@
+import 'package:fit_life_mini/models/workout_model.dart';
 import 'package:flutter/material.dart';
 
 class DashboardScreen extends StatelessWidget {
-  DashboardScreen({super.key});
+  const DashboardScreen({super.key});
+
+  String getGreeting() {
+    final hour = DateTime.now().hour;
+
+    if (hour >= 5 && hour < 12) {
+      return 'Good morning';
+    } else if (hour >= 12 && hour < 17) {
+      return 'Good afternoon';
+    } else if (hour >= 17 && hour < 21) {
+      return 'Good evening';
+    } else {
+      return 'Good night';
+    }
+  }
+
+  String getCurrentDate() {
+    final now = DateTime.now();
+
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    return '${weekdays[now.weekday - 1]}, '
+        '${now.day} ${months[now.month - 1]} ${now.year}';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(
+                '${getGreeting()}!',
+                style: textTheme.headlineSmall!.copyWith(fontWeight: .bold),
+              ),
+
+              const SizedBox(height: 6),
+
+              Text(
+                getCurrentDate(),
+                style: textTheme.bodyMedium!.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              Row(
+                children: [
+                  buildSummaryCard(
+                    context: context,
+                    title: 'Calories Burned',
+                    value: '450',
+                    subtitle: 'kcal today',
+                    icon: Icons.local_fire_department_rounded,
+                    color: Colors.deepOrange,
+                  ),
+
+                  const SizedBox(width: 14),
+
+                  buildSummaryCard(
+                    context: context,
+                    title: 'Workouts',
+                    value: '03',
+                    subtitle: 'completed today',
+                    icon: Icons.fitness_center_rounded,
+                    color: Colors.blue,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 28),
+
+              const Text(
+                'Quick Actions',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+
+              const SizedBox(height: 14),
+
+              Row(
+                children: [
+                  buildQuickAction(
+                    title: 'Add Workout',
+                    icon: Icons.add_circle_outline_rounded,
+                    color: Colors.blue,
+                    onTap: () {},
+                  ),
+
+                  const SizedBox(width: 14),
+
+                  buildQuickAction(
+                    title: 'Set Reminder',
+                    icon: Icons.notifications_active_outlined,
+                    color: Colors.deepPurple,
+                    onTap: () {},
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 28),
+
+              buildWeeklyActivity(context),
+
+              const SizedBox(height: 28),
+
+              buildRecentWorkouts(context),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
+
+Widget buildSummaryCard({
+  required BuildContext context,
+  required String title,
+  required String value,
+  required String subtitle,
+  required IconData icon,
+  required Color color,
+}) {
+  final textTheme = Theme.of(context).textTheme;
+  final colors = Theme.of(context).colorScheme;
+  return Expanded(
+    child: Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 28),
+
+          const SizedBox(height: 12),
+
+          Text(
+            value,
+            style: textTheme.headlineMedium!.copyWith(fontWeight: .bold),
+          ),
+
+          const SizedBox(height: 4),
+
+          Text(title, style: textTheme.labelLarge!.copyWith(fontWeight: .w600)),
+
+          const SizedBox(height: 4),
+
+          Text(
+            subtitle,
+            style: textTheme.bodyMedium!.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget buildQuickAction({
+  required String title,
+  required IconData icon,
+  required Color color,
+  required VoidCallback onTap,
+}) {
+  return Expanded(
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 28, color: color),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+Widget buildWeeklyActivity(BuildContext context) {
+  final today = DateTime.now().weekday;
+
+  final days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  // Temporary data until SQLite integration.
+  final calories = [250, 400, 180, 500, 350, 600, 300];
+
+  final maxCalories = calories.reduce((a, b) => a > b ? a : b);
+
+  return Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: Colors.grey.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Weekly Activity',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+
+        const SizedBox(height: 24),
+
+        SizedBox(
+          height: 150,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: List.generate(7, (index) {
+              final isToday = today == index + 1;
+
+              final barHeight = (calories[index] / maxCalories) * 100;
+
+              return Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${calories[index]}',
+                      style: const TextStyle(fontSize: 10),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Container(
+                      height: barHeight,
+                      width: 16,
+                      decoration: BoxDecoration(
+                        color: isToday
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.primary
+                                  .withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      days[index],
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isToday
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget buildRecentWorkouts(BuildContext context) {
+  final colors = Theme.of(context).colorScheme;
+  final textTheme = Theme.of(context).textTheme;
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Recent Workouts',
+            style: textTheme.titleLarge!.copyWith(fontWeight: .bold),
+          ),
+          TextButton(onPressed: () {}, child: const Text('See All')),
+        ],
+      ),
+
+      const SizedBox(height: 8),
+
+      ...recentWorkouts.map((workout) {
+        return Card(
+          elevation: 0,
+          margin: const EdgeInsets.only(bottom: 10),
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: colors.primary.withValues(alpha: 0.10),
+              child: Icon(Icons.fitness_center, color: colors.primary),
+            ),
+            title: Text(workout.title, style: textTheme.titleMedium),
+            subtitle: Text('${workout.type} • ${workout.duration} min'),
+            trailing: Text(
+              '${workout.calories} kcal',
+              style: textTheme.labelLarge,
+            ),
+          ),
+        );
+      }),
+    ],
+  );
+}
+
+final List<WorkoutModel> recentWorkouts = [
+  WorkoutModel(
+    id: 1,
+    title: 'Morning Running',
+    type: 'Cardio',
+    duration: 30,
+    calories: 250,
+    date: DateTime.now(),
+  ),
+  WorkoutModel(
+    id: 2,
+    title: 'Full Body Workout',
+    type: 'Strength',
+    duration: 45,
+    calories: 350,
+    date: DateTime.now(),
+  ),
+  WorkoutModel(
+    id: 3,
+    title: 'Yoga Session',
+    type: 'Yoga',
+    duration: 20,
+    calories: 120,
+    date: DateTime.now(),
+  ),
+];
