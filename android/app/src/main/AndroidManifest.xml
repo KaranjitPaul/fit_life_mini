@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="fit_life_mini"
+        android:label="FitLife Mini"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
