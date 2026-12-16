@@ -1,5 +1,7 @@
+import 'package:fit_life_mini/controllers/reminder_controller.dart';
 import 'package:fit_life_mini/controllers/workout_controller.dart';
-import 'package:fit_life_mini/views/bottom%20nav%20screens/add_workout_screen.dart';
+import 'package:fit_life_mini/views/bottom_nav_screens/add_reminder_screen.dart';
+import 'package:fit_life_mini/views/bottom_nav_screens/add_workout_screen.dart';
 import 'package:fit_life_mini/views/auth/signup_screen.dart';
 import 'package:fit_life_mini/views/home_screen.dart';
 import 'package:fit_life_mini/views/auth/login_screen.dart';
@@ -18,8 +20,10 @@ class AppPages {
       page: () => HomeScreen(),
       binding: BindingsBuilder(() {
         Get.lazyPut<WorkoutController>(() => WorkoutController());
+        Get.put<ReminderController>(ReminderController());
       }),
     ),
-    GetPage(name: AppRoutes.addWorkout, page: () => AddWorkoutScreen()),
+    GetPage(name: AppRoutes.addWorkout, page: () => const AddWorkoutScreen()),
+    GetPage(name: AppRoutes.addReminder, page: () => const AddReminderScreen()),
   ];
 }

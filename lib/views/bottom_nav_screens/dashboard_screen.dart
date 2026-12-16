@@ -135,7 +135,7 @@ class DashboardScreen extends StatelessWidget {
                     title: 'Set Reminder',
                     icon: Icons.notifications_active_outlined,
                     color: Colors.deepPurple,
-                    onTap: () {},
+                    onTap: () => Get.toNamed(AppRoutes.addReminder),
                   ),
                 ],
               ),
